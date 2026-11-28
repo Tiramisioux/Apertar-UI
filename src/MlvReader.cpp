@@ -167,7 +167,7 @@ bool MlvReader::open(const QString &path, QString *error)
     if (u16(header, 24) != 0 || u16(header, 26) > 1)
         return fail(error, QStringLiteral("Split MLV recordings are not supported."));
     if (u16(header, 32) != 1)
-        return fail(error, QStringLiteral("Only uncompressed MLV RAW is supported."));
+        return fail(error, QStringLiteral("Uncompressed MLV RAW is supported."));
     if (!u32(header, 48)) return fail(error, QStringLiteral("Invalid MLV frame rate."));
     m_info.fps = double(u32(header, 44)) / u32(header, 48);
     if (!std::isfinite(m_info.fps) || m_info.fps < 0.1 || m_info.fps > 1000)

@@ -524,7 +524,7 @@ Item {
         Text {
             width: parent.width
             text: card.editable
-                  ? "Hold a pill to drag it. Tap a pill below to add it, tap a pill above to select it. The clip number is always kept."
+                  ? "Hold a pill to drag it. Tap a pill below to add it, tap a pill above to select it. The clip number stays."
                   : "Locked while recording"
             color: "#9aa5b1"
             font.pixelSize: 12

@@ -392,7 +392,7 @@ bool ClipListModel::removeClip(const QString &path)
     const QString target = pathInfo.canonicalFilePath();
     if (root.isEmpty() || target.isEmpty() || pathInfo.isSymLink() ||
         !target.startsWith(root + QLatin1Char('/')) || indexOfPath(path) < 0) {
-        setStatusText(QStringLiteral("Only listed media inside the recording folder can be deleted."));
+        setStatusText(QStringLiteral("Media listed inside the recording folder can be deleted."));
         return false;
     }
     const QString clipName = pathInfo.completeBaseName().isEmpty() ? pathInfo.fileName() : pathInfo.completeBaseName();

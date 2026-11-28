@@ -282,7 +282,7 @@ bool WifiBridge::startHotspot(const QString &ssid, const QString &password)
     const QString selectedSsid = ssid.trimmed().isEmpty() ? m_hotspotSsid.trimmed() : ssid.trimmed();
     const QString selectedPassword = password.isEmpty() ? m_hotspotPassword : password;
     if (selectedSsid.isEmpty()) {
-        setLastError(QStringLiteral("Hotspot name cannot be empty."));
+        setLastError(QStringLiteral("Enter a hotspot name."));
         return false;
     }
 

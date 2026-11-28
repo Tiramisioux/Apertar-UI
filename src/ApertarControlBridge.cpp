@@ -449,7 +449,7 @@ bool ApertarControlBridge::applyRecordingFormat(const QString &displayValue)
     const QString normalized = parseRecordingFormatValue(displayValue);
     if (!m_rawRecordingSupported && (normalized == QStringLiteral("cdng") ||
         normalized == QStringLiteral("lossydng") || normalized == QStringLiteral("mlv"))) {
-        setLastError(QStringLiteral("RAW clip recording is not available on this board. Use H.264."));
+        setLastError(QStringLiteral("This board records H.264; RAW clips need another board."));
         return false;
     }
     if ((normalized == QStringLiteral("prores") && !m_proresSupported) ||

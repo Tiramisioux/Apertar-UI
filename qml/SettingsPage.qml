@@ -2547,7 +2547,7 @@ Item {
             titleIconSource: "qrc:/qml/icons/monitoring.png"
             description: selectedLut.length > 0
                          ? ("Preview LUT: " + root.lutPreviewLabel(selectedLut))
-                         : "Apply a .cube LUT to preview only"
+                         : "Apply a .cube LUT to the preview"
             favoriteEnabled: root.favoriteControlsEnabled
             favorited: root.itemIsFavorited("lutPreview")
             onPressAndHoldRequested: root.openReorderPopup(reorderSectionName)
@@ -2796,7 +2796,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: "No measured cost. At the limit of 4K Clear HDR the camera lost fewer frames with them on. Leave them on."
+                text: "Measured cost: 0. At the limit of 4K Clear HDR the camera lost fewer frames with them on. Keep them on."
                 color: "#8cffffff"
                 font.family: interRegular.font.family
                 font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)
@@ -2840,7 +2840,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: "No measured cost. At the limit of 4K Clear HDR the camera lost fewer frames with them on. Leave them on."
+                text: "Measured cost: 0. At the limit of 4K Clear HDR the camera lost fewer frames with them on. Keep them on."
                 color: "#8cffffff"
                 font.family: interRegular.font.family
                 font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)
@@ -3102,7 +3102,7 @@ Item {
             popupParent: dropdownOverlay
             dropdownController: sharedDropdownController
             title: "Anamorphic Desqueeze"
-            description: "Preview-only image desqueeze"
+            description: "Image desqueeze for the preview"
             enabled: root.settingsState ? root.settingsState.anamorphicDesqueezeEnabled : false
             favoriteEnabled: root.favoriteControlsEnabled
             favorited: root.itemIsFavorited("anamorphicDesqueeze")
@@ -3247,7 +3247,7 @@ Item {
             title: "Sound Recorder"
             titleIconSource: "qrc:/qml/icons/microphone.png"
             description: hasAudioInput
-                         ? "Record WAV only audio"
+                         ? "Record audio as WAV files"
                          : "No audio input device detected"
             enabled: root.settingsState ? (hasAudioInput ? root.settingsState.soundRecorderEnabled : false) : false
             available: hasAudioInput
@@ -3512,7 +3512,7 @@ Item {
                          ? (apertarControlBridge.cdngLogBits > 0
                             ? "Stores one step down (" + apertarControlBridge.cdngLogBits + "-bit)"
                             : "One step down")
-                         : "Not applied: outside Clear HDR the sensor chip already compresses the raw stream; Log works in Clear HDR. Files stay linear.")
+                         : "Log works in Clear HDR; outside it the sensor chip already compresses the raw stream. Files stay linear.")
                 color: "#9aa5b1"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -3521,7 +3521,7 @@ Item {
             Text {
                 width: parent.width
                 visible: root.cdngRecordFormat && !!apertarControlBridge && apertarControlBridge.cdngLogAvailable
-                text: "Makes Clear HDR 16-bit files a quarter smaller but costs 2 to 3 fps in 4K. No effect in SDR, no cost at 2K."
+                text: "Makes Clear HDR 16-bit files a quarter smaller but costs 2 to 3 fps in 4K. SDR is unchanged; 2K costs 0 fps."
                 color: "#8cffffff"
                 font.family: interRegular.font.family
                 font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)
@@ -3637,8 +3637,8 @@ Item {
                 width: parent.width
                 visible: root.cdngRecordFormat && !root.stillCaptureMode
                 text: apertarControlBridge && apertarControlBridge.cdngPreviewColorProfile === "p3_d60_linear"
-                      ? "Preview only. Linear has no display gamma and looks darker; 8-bit preview precision is limited. DNG RAW is unchanged."
-                      : "Preview only, including HDMI and WebUI. DNG stays sensor RAW; Resolve decoding is unchanged."
+                      ? "Applies to the preview. Linear carries no display gamma and looks darker; 8-bit preview precision is limited. DNG RAW is unchanged."
+                      : "Applies to the preview, including HDMI and WebUI. DNG stays sensor RAW; Resolve decoding is unchanged."
                 color: "#9aa5b1"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -4274,7 +4274,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: "Costs under 1 fps, only at the limit of 4K Clear HDR. Record sound as you like; at the limit, turning it off gains about 1 fps."
+                    text: "Costs under 1 fps at the limit of 4K Clear HDR, 0 elsewhere. Record sound as you like; at the limit, turning it off gains about 1 fps."
                     color: "#8cffffff"
                     font.family: interRegular.font.family
                     font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)
@@ -5558,7 +5558,7 @@ Item {
 
                         Text {
                             width: parent.width
-                            text: "Needed for long cDNG takes: a folder with many files slows file creation. Automatic turns it on above 32 fps. No effect on MLV, ProRes and H.264."
+                            text: "Needed for long cDNG takes: a folder with many files slows file creation. Automatic turns it on above 32 fps. Applies to cDNG; MLV, ProRes and H.264 are written as set."
                             color: "#8cffffff"
                             font.family: interRegular.font.family
                             font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)
@@ -6029,7 +6029,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: "On: runs when the camera starts and when a card is inserted or formatted. Off: only the tile runs it."
+                    text: "On: runs when the camera starts and when a card is inserted or formatted. Off: the tile runs it."
                     color: "#8cffffff"
                     font.family: interRegular.font.family
                     font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : (root.compactLandscapeLayout ? 11 : 13))
@@ -6128,7 +6128,7 @@ Item {
             property string reorderSectionName: "System"
             title: "Power Actions"
             titleIconSource: "qrc:/qml/icons/shutdown.png"
-            description: "Safe device control actions"
+            description: "Device control actions"
             favoriteEnabled: root.favoriteControlsEnabled
             favorited: root.itemIsFavorited("powerActions")
             onPressAndHoldRequested: root.openReorderPopup(reorderSectionName)
@@ -8842,7 +8842,7 @@ Item {
                 }
 
                 Text {
-                    text: "Are you sure you want to delete \"" + root.presetDeleteTargetName + "\"? This only removes the local preset."
+                    text: "Are you sure you want to delete \"" + root.presetDeleteTargetName + "\"? This removes the local preset."
                     color: "#8f9096"
                     font.family: interRegular.font.family
                     font.pixelSize: 14

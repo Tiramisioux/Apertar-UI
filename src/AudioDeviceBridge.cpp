@@ -414,7 +414,7 @@ QString AudioDeviceBridge::captureDescription() const
         const int channels = selected == "all" ? maximumChannels() : selected == "auto" ? qMin(2, maximumChannels())
             : selected.contains('-') ? selected.section('-', 1, 1).toInt() - selected.section('-', 0, 0).toInt() + 1 : 1;
         const int bits = m_settingsBridge->audioSampleFormat() == "s16" ? 16 : m_settingsBridge->audioSampleFormat() == "s24" ? 24 : 32;
-        return QStringLiteral("PCM bitrate: %1 kbit/s. Native device support only.").arg(m_settingsBridge->audioSampleRate() * channels * bits / 1000.0);
+        return QStringLiteral("PCM bitrate: %1 kbit/s. Native device support.").arg(m_settingsBridge->audioSampleRate() * channels * bits / 1000.0);
     }
     return "Auto prefers native 48 kHz / 16-bit, up to two channels. Float requires device support.";
 }

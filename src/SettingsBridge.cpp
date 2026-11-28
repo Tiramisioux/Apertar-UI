@@ -1928,7 +1928,7 @@ bool SettingsBridge::saveCurrentAsPreset(const QString &name)
     }
     const QString trimmedName = name.trimmed();
     if (trimmedName.isEmpty()) {
-        setPresetStatus(QStringLiteral("Preset name cannot be empty."), true);
+        setPresetStatus(QStringLiteral("Enter a preset name."), true);
         return false;
     }
 

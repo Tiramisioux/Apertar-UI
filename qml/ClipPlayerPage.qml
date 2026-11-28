@@ -2167,7 +2167,7 @@ Item {
                         }
 
                         Text {
-                            text: "This action cannot be undone."
+                            text: "Deleting is permanent."
                             color: "#6f7076"
                             font.family: interRegular.font.family
                             font.pixelSize: root.compactLandscapeLayout ? 11 : 13

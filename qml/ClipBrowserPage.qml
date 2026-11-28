@@ -926,7 +926,7 @@ Item {
                     }
 
                     Text {
-                        text: root.selectedClipPaths.length > 1 ? ("+" + (root.selectedClipPaths.length - 1) + " more") : "This action cannot be undone."
+                        text: root.selectedClipPaths.length > 1 ? ("+" + (root.selectedClipPaths.length - 1) + " more") : "Deleting is permanent."
                         color: "#6f7076"
                         font.family: interRegular.font.family
                         font.pixelSize: root.compactLandscapeLayout ? 10 : 13
