@@ -370,8 +370,8 @@ SettingsBridge::SettingsBridge(QObject *parent)
     m_frameBufferBarEnabled = m_settings.value("frameBufferBarEnabled", false).toBool();
     m_recordingRedTimecodeEnabled = m_settings.value("recordingRedTimecodeEnabled", true).toBool();
     m_audioRecordedOutlineEnabled = m_settings.value("audioRecordedOutlineEnabled", false).toBool();
-    m_timecodeMode = m_settings.value("timecodeMode", "Free Run").toString();
-    m_fileTimecodeSeparate = m_settings.value("fileTimecodeSeparate", false).toBool();
+    m_timecodeMode = m_settings.value("timecodeMode", "Rec Run").toString();   // screens: Clip
+    m_fileTimecodeSeparate = m_settings.value("fileTimecodeSeparate", true).toBool();   // files: Time of Day (Core default)
     m_photoModeEnabled = m_settings.value("photoModeEnabled", false).toBool();
     m_photoLongExposureEnabled = m_settings.value("photoLongExposureEnabled", false).toBool();
     m_photoBracketingEnabled = m_settings.value("photoBracketingEnabled", false).toBool();
@@ -381,7 +381,7 @@ SettingsBridge::SettingsBridge(QObject *parent)
     m_photoFormat = normalizePhotoFormat(m_settings.value("photoFormat", "DNG").toString());
     m_photoTimelapse = normalizePhotoTimelapse(m_settings.value("photoTimelapse", "Off").toString());
     m_soundRecorderEnabled = m_settings.value("soundRecorderEnabled", false).toBool();
-    m_recordAudioEnabled = m_settings.value("recordAudioEnabled", false).toBool();
+    m_recordAudioEnabled = m_settings.value("recordAudioEnabled", true).toBool();
     m_recordGyroEnabled = m_settings.value("recordGyroEnabled", false).toBool();
     m_liveAudioMonitoringEnabled = m_settings.value("liveAudioMonitoringEnabled", true).toBool();
     m_audioMeterEnabled = m_settings.value("audioMeterEnabled", false).toBool();

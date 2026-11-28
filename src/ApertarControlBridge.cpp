@@ -967,7 +967,7 @@ bool ApertarControlBridge::setRecording(bool recording)
     if (recording) {
         m_settings.sync();
         const bool soundRecorderSetting = m_settings.value(QStringLiteral("soundRecorderEnabled"), false).toBool();
-        const bool audioEnabledSetting = m_settings.value(QStringLiteral("recordAudioEnabled"), false).toBool();
+        const bool audioEnabledSetting = m_settings.value(QStringLiteral("recordAudioEnabled"), true).toBool();
         const bool gyroEnabledSetting = m_settings.value(QStringLiteral("recordGyroEnabled"), false).toBool();
         const bool audioMonitoringEnabledSetting = m_settings.value(QStringLiteral("liveAudioMonitoringEnabled"), true).toBool();
         const int inputVolume = qBound(0, m_settings.value(QStringLiteral("inputVolume"), 60).toInt(), 100);
@@ -2017,7 +2017,7 @@ void ApertarControlBridge::applyCoreState(const QJsonObject &state)
         }
         // The screens follow Core's mode unless the file timecode is set apart.
         m_settings.sync();
-        if (!m_settings.value(QStringLiteral("fileTimecodeSeparate"), false).toBool()) {
+        if (!m_settings.value(QStringLiteral("fileTimecodeSeparate"), true).toBool()) {
             m_settings.setValue(QStringLiteral("timecodeMode"), displayValue);
             m_settings.sync();
         }

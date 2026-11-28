@@ -102,6 +102,7 @@ private:
     QTimer m_refreshTimer;
     QTimer m_hotplugRefreshTimer;
     bool m_pollingEnabled = false;
+    bool m_inputsScanned = false;   // false until the first input scan
     QStringList m_inputDeviceOptions;
     QStringList m_outputDeviceOptions;
     QHash<QString, QString> m_inputLabelToId;
