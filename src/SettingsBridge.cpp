@@ -380,7 +380,7 @@ SettingsBridge::SettingsBridge(QObject *parent)
     m_photoBurst = m_settings.value("photoBurst", "Single").toString();
     m_photoFormat = normalizePhotoFormat(m_settings.value("photoFormat", "DNG").toString());
     m_photoTimelapse = normalizePhotoTimelapse(m_settings.value("photoTimelapse", "Off").toString());
-    m_soundRecorderEnabled = m_settings.value("soundRecorderEnabled", true).toBool();
+    m_soundRecorderEnabled = m_settings.value("soundRecorderEnabled", false).toBool();
     m_recordAudioEnabled = m_settings.value("recordAudioEnabled", true).toBool();
     m_recordGyroEnabled = m_settings.value("recordGyroEnabled", false).toBool();
     m_liveAudioMonitoringEnabled = m_settings.value("liveAudioMonitoringEnabled", true).toBool();

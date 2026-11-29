@@ -966,7 +966,7 @@ bool ApertarControlBridge::setRecording(bool recording)
     QJsonObject arguments;
     if (recording) {
         m_settings.sync();
-        const bool soundRecorderSetting = m_settings.value(QStringLiteral("soundRecorderEnabled"), true).toBool();
+        const bool soundRecorderSetting = m_settings.value(QStringLiteral("soundRecorderEnabled"), false).toBool();
         const bool audioEnabledSetting = m_settings.value(QStringLiteral("recordAudioEnabled"), true).toBool();
         const bool gyroEnabledSetting = m_settings.value(QStringLiteral("recordGyroEnabled"), false).toBool();
         const bool audioMonitoringEnabledSetting = m_settings.value(QStringLiteral("liveAudioMonitoringEnabled"), true).toBool();

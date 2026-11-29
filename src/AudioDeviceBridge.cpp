@@ -536,14 +536,10 @@ void AudioDeviceBridge::setInputDevices(const DeviceSnapshot &snapshot)
         const bool switched = remapped != m_settingsBridge->audioInputDevice();
         if (switched)
             m_settingsBridge->setAudioInputDevice(remapped);
-        // A microphone plugged in after none, or a switch to another one, turns Record Audio on, and Sound
-        // Recorder too while photo mode and timelapse are off. The first scan at start keeps the saved settings.
-        if (!firstScan && !snapshot.labels.isEmpty() && (!hadInputs || switched)) {
+        // A microphone plugged in after none, or a switch to another one, turns Record Audio on.
+        // The first scan at start keeps the saved setting.
+        if (!firstScan && !snapshot.labels.isEmpty() && (!hadInputs || switched))
             m_settingsBridge->setRecordAudioEnabled(true);
-            if (!m_settingsBridge->photoModeEnabled()
-                && m_settingsBridge->photoTimelapse().compare(QStringLiteral("Off"), Qt::CaseInsensitive) == 0)
-                m_settingsBridge->setSoundRecorderEnabled(true);
-        }
     }
     emit inputDeviceOptionsChanged();
 }

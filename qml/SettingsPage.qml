@@ -4324,12 +4324,8 @@ Item {
                 onValueSelected: function(v) {
                     if (root.settingsState) {
                         var nextInput = audioDeviceBridge.inputDeviceIdForLabel(v)
-                        if ((root.settingsState.audioInputDevice || "") !== nextInput) {
-                            // a new microphone turns Record Audio on, and Sound Recorder while photo mode is off
-                            root.settingsState.recordAudioEnabled = true
-                            if (!root.settingsState.photoModeEnabled && (root.settingsState.photoTimelapse || "Off") === "Off")
-                                root.settingsState.soundRecorderEnabled = true
-                        }
+                        if ((root.settingsState.audioInputDevice || "") !== nextInput)
+                            root.settingsState.recordAudioEnabled = true   // a new microphone turns Record Audio on
                         root.settingsState.audioInputDevice = nextInput
                     }
                     audioDeviceBridge.refreshCaptureCapabilities()
