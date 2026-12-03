@@ -77,6 +77,7 @@ class ApertarControlBridge : public QObject
     Q_PROPERTY(double lensDistanceMaxCm READ lensDistanceMaxCm NOTIFY lensChanged)
     Q_PROPERTY(bool lensDistanceInfinity READ lensDistanceInfinity NOTIFY lensChanged)
     Q_PROPERTY(bool lensShowFocusDistance READ lensShowFocusDistance NOTIFY lensChanged)
+    Q_PROPERTY(bool lensAutofocus READ lensAutofocus NOTIFY lensChanged)
     Q_PROPERTY(bool cam1Present READ cam1Present NOTIFY cam1PresentChanged)
     Q_PROPERTY(QString cam1State READ cam1State NOTIFY cam1Changed)
     Q_PROPERTY(QString cam1Message READ cam1Message NOTIFY cam1Changed)
@@ -184,6 +185,7 @@ public:
     double lensDistanceMaxCm() const { return m_lensDistanceMaxCm; }
     bool lensDistanceInfinity() const { return m_lensDistanceInfinity; }
     bool lensShowFocusDistance() const { return m_lensShowFocusDistance; }
+    bool lensAutofocus() const { return m_lensAutofocus; }
     bool cam1Present() const { return m_cam1Present; }
     QString cam1State() const { return m_cam1State; }
     QString cam1Message() const { return m_cam1Message; }
@@ -513,6 +515,7 @@ private:
     double m_lensDistanceMaxCm = 0.0;
     bool m_lensDistanceInfinity = false;
     bool m_lensShowFocusDistance = false;
+    bool m_lensAutofocus = false;   // lens.autofocus: calibrated, and the last focus move ran the motor (switch on AF)
     bool m_lensRefreshQueued = false;
     bool m_cam1Present = false;
     QString m_cam1State;

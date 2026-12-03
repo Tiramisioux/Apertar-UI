@@ -1521,8 +1521,9 @@ void ApertarControlBridge::applyLensState(const QJsonObject &state)
     const double distMax = num("distance_max_cm");
     const bool distInf = lens.value(QStringLiteral("distance_infinity")).toBool(false);
     const bool showDist = lens.value(QStringLiteral("show_focus_distance")).toBool(false);
+    const bool autofocus = lens.value(QStringLiteral("autofocus")).toBool(false);
     if (distMin == m_lensDistanceMinCm && distMax == m_lensDistanceMaxCm && distInf == m_lensDistanceInfinity
-        && showDist == m_lensShowFocusDistance
+        && showDist == m_lensShowFocusDistance && autofocus == m_lensAutofocus
         && present == m_lensPresent && lensState == m_lensState && name == m_lensName
         && iris == m_lensIris && apMin == m_lensApertureMin && apMax == m_lensApertureMax
         && focal == m_lensFocalLength && focalMin == m_lensFocalMin && focalMax == m_lensFocalMax
@@ -1542,6 +1543,7 @@ void ApertarControlBridge::applyLensState(const QJsonObject &state)
     m_lensDistanceMaxCm = distMax;
     m_lensDistanceInfinity = distInf;
     m_lensShowFocusDistance = showDist;
+    m_lensAutofocus = autofocus;
     emit lensChanged();
     updateRefreshTimer();
 }
@@ -1559,6 +1561,7 @@ void ApertarControlBridge::clearLensState()
     m_lensDistanceMinCm = m_lensDistanceMaxCm = 0.0;
     m_lensDistanceInfinity = false;
     m_lensShowFocusDistance = false;
+    m_lensAutofocus = false;
     emit lensChanged();
     updateRefreshTimer();
 }

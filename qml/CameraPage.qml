@@ -143,6 +143,10 @@ Item {
         }
         return a
     }
+    // Autofocus moves the lens: Core's lens.autofocus (calibrated, and the motor ran on the last move: lens switch on AF)
+    // and AF mode Auto or
+    // Continuous. The focus distance is then in italics, as values the camera sets.
+    readonly property bool lensFocusBySystem: lensKnown && controlBridge.lensAutofocus && controlBridge.autofocusMode !== "Manual"
     // FPS, ISO, SHUTTER, [IRIS], [FOCUS], WB: 4 cells without the adapter, as before.
     readonly property int topCellCount: 4 + (lensIrisText !== "" ? 1 : 0) + (lensFocusText !== "" ? 1 : 0)
     function topCellKind(index) {
@@ -3273,13 +3277,14 @@ Text {
                 value: root.lensIrisText
             }
 
-            // FOCUS: read only (set from the WebUI, pots and encoders); a tap does nothing.
+            // FOCUS: read only (set from the WebUI, pots and encoders); a tap does nothing. Italic while autofocus moves the lens.
             TopDropdownStat {
                 width: (parent.width - root.topSettingsButtonSize - (root.topControlsSpacing * root.topCellCount)) / root.topCellCount
                 height: root.topStatHeight
                 valueFontSize: root.topValueFontSize
                 backgroundOpacity: root.effectiveControlsOpacity
                 fitValue: true
+                valueItalic: root.lensFocusBySystem
                 visible: root.lensFocusText !== ""
                 value: root.lensFocusText
             }

@@ -246,6 +246,8 @@ Window {
         }
         return a
     }
+    // Autofocus moves the lens (as on the camera screen): the focus distance is then in italics.
+    readonly property bool lensFocusBySystem: lensKnown && lensBridge.lensAutofocus && lensBridge.autofocusMode !== "Manual"
     // The line under the HUD keeps the focal length and zoom range; IRIS and FOCUS are items of the top row.
     readonly property string lensLineText: lensFocalText
     readonly property var topMonitorInfoItems: [
@@ -254,7 +256,7 @@ Window {
         { label: "ISO", value: root.overlayIsoValue, cameraSet: root.overlayCam1 ? root.cam1IsoSetByCamera : ((!!apertarControlBridge && apertarControlBridge.isoSetByCamera) || root.isoOnAddedCap) },
         { label: "SHUTTER", value: root.overlayShutterValue, cameraSet: root.overlayCam1 ? root.cam1ShutterSetByCamera : (!!apertarControlBridge && apertarControlBridge.shutterSetByCamera) }
     ].concat(root.lensFText !== "" ? [{ label: "IRIS", value: root.lensFText }] : [],
-             root.lensDistanceText !== "" ? [{ label: "FOCUS", value: root.lensDistanceText }] : [],
+             root.lensDistanceText !== "" ? [{ label: "FOCUS", value: root.lensDistanceText, cameraSet: root.lensFocusBySystem }] : [],
              [
         { label: "WB", value: root.overlayWbValue, cameraSet: root.overlayCam1 ? root.cam1WbSetByCamera : (!!apertarControlBridge && apertarControlBridge.whiteBalanceSetByCamera) }
     ])
