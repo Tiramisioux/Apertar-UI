@@ -590,13 +590,17 @@ Item {
     // pixel numbers: "3840x2160 · 16-bit · Clear HDR" (Patrik, 2026-10-28).
     readonly property bool rawRecordFormat: !root.photoModeEnabled && !root.processedVideoRecordFormat
                                             && root.recordingFormat.indexOf("ProRes") !== 0
-    readonly property string rawResolutionDetail: root.rawRecordFormat && root.rawBitDepthValue.length > 0
-                                                  ? " · " + root.rawBitDepthValue + (root.clearHdrActive ? " · Clear HDR" : "")
+    // The resolution line names the sensor's readout for raw takes and ProRes ("2736x1540 · 12-bit"); the line under it
+    // names the file's depth for ProRes (10-bit 4:2:2) and H.264 (8-bit 4:2:0). H.264's line shows its output size.
+    readonly property string sensorBitDepthLineValue: root.photoModeEnabled || root.processedVideoRecordFormat ? ""
+                                                      : root.rawBitDepthValue
+    readonly property string rawResolutionDetail: root.sensorBitDepthLineValue.length > 0
+                                                  ? " · " + root.sensorBitDepthLineValue + (root.clearHdrActive ? " · Clear HDR" : "")
                                                   : ""
     readonly property string formatDisplayValue: root.processedVideoRecordFormat
                                                  ? root.h264OutputResolutionValue
                                                  : root.resolution + root.rawResolutionDetail
-    readonly property string formatDisplaySubtext: root.photoModeEnabled ? root.photoFormatSetting : root.recordingFormat.indexOf("ProRes") === 0 ? root.recordingFormat : root.h264RecordFormat ? "H.264"
+    readonly property string formatDisplaySubtext: root.photoModeEnabled ? root.photoFormatSetting : root.recordingFormat.indexOf("ProRes") === 0 ? root.recordingFormat + " · 10-bit" : root.h264RecordFormat ? "H.264 · 8-bit"
                                                    : (root.recordingFormat === "MLV" ? "MLV RAW"
                                                          : ((root.cdngCompressionValue === "lossless_jpeg" ? "Lossless"
                                                             : (root.cdngCompressionValue === "lossy_3to1" ? "Lossy 3:1"

@@ -118,14 +118,16 @@ Window {
                                      : (apertarControlBridge && apertarControlBridge.whiteBalance.length > 0
                                         ? apertarControlBridge.whiteBalance
                                         : "5600K")
-    // Raw takes add bit depth and Clear HDR on the resolution line, same size as the pixels.
+    // The sensor readout Core reports (raw_bit_depth), for the resolution line.
     readonly property string rawBitDepthValue: apertarControlBridge && apertarControlBridge.rawBitDepth.length > 0
                                               ? apertarControlBridge.rawBitDepth : ""
-    readonly property bool rawRecordFormat: !root.photoModeEnabled && root.recordingFormatValue.indexOf("ProRes") !== 0
-                                            && root.recordingFormatValue !== "H.264"
-    readonly property string resolutionLineValue: root.resolutionValue
-                                                  + (root.rawRecordFormat && root.rawBitDepthValue.length > 0
-                                                     ? " · " + root.rawBitDepthValue
+    // The resolution line names the sensor's readout for raw takes and ProRes ("2736x1540 · 12-bit"); H.264 shows its
+    // output size ("1920x1080"). FORMAT names the format.
+    readonly property string sensorBitDepthLineValue: root.photoModeEnabled || root.recordingFormatValue === "H.264" ? ""
+                                                      : root.rawBitDepthValue
+    readonly property string resolutionLineValue: root.previewAspectResolutionValue
+                                                  + (root.sensorBitDepthLineValue.length > 0
+                                                     ? " · " + root.sensorBitDepthLineValue
                                                        + (!!apertarControlBridge && apertarControlBridge.clearHdr ? " · Clear HDR" : "")
                                                      : "")
     readonly property string resolutionValue: apertarControlBridge && apertarControlBridge.resolution.length > 0
@@ -140,7 +142,7 @@ Window {
                                                           ? root.h264OutputResolutionValue
                                                           : root.resolutionValue
     readonly property string formatInfoValue: root.processedVideoRecordFormat
-                                              ? (root.h264OutputResolutionValue + " " + root.recordingFormatValue)
+                                              ? root.recordingFormatValue
                                               : (root.recordingFormatValue
                                                  + (!root.photoModeEnabled && root.recordingFormatValue === "cDNG"
                                                     && !!apertarControlBridge && apertarControlBridge.cdngLogActive ? " · Log" : ""))
@@ -443,16 +445,11 @@ Window {
     readonly property string overlayShutterValue: root.overlayCam1 && root.cam1ShutterAngle().length > 0
                                                   ? root.cam1ShutterAngle() : root.shutterDisplayValue
     readonly property string overlayWbValue: root.overlayCam1 && root.cam1WbInUse.length > 0 ? root.cam1WbInUse : root.wbValue
-    readonly property string overlayFormatValue: root.overlayCam1
-                                                 ? (root.cam1ProcessedVideo
-                                                    ? root.cam1PreviewAspectResolution + " H.264"
-                                                    : root.cam1RecordingFormat)
-                                                 : root.formatInfoValue
+    readonly property string overlayFormatValue: root.overlayCam1 ? root.cam1RecordingFormat : root.formatInfoValue
     readonly property string cam1BitDepthValue: Number(root.cam1S.raw_bit_depth) > 0 ? Number(root.cam1S.raw_bit_depth) + "-bit" : ""
-    readonly property bool cam1RawRecordFormat: root.cam1RecordingFormat.indexOf("ProRes") !== 0 && !root.cam1ProcessedVideo
     readonly property string overlayResolutionLine: root.overlayCam1 && root.cam1ResolutionValue.length > 0
-                                                    ? root.cam1ResolutionValue
-                                                      + (root.cam1RawRecordFormat && root.cam1BitDepthValue.length > 0
+                                                    ? root.cam1PreviewAspectResolution
+                                                      + (!root.cam1ProcessedVideo && root.cam1BitDepthValue.length > 0
                                                          ? " \u00b7 " + root.cam1BitDepthValue + (root.cam1S.clear_hdr === true ? " \u00b7 Clear HDR" : "")
                                                          : "")
                                                     : root.resolutionLineValue
