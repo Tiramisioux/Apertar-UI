@@ -2044,6 +2044,66 @@ Window {
             }
         }
 
+        // M5Stick remotes' battery (Monitoring > External monitor > Remote battery), left of the drive's minutes:
+        // one column per remote, so two remotes in tandem show both.
+        Row {
+            id: remoteRow
+            readonly property var items: apertarControlBridge ? apertarControlBridge.remoteHdmiItems : []
+            visible: items.length > 0
+            anchors.right: remainingColumn.left
+            anchors.rightMargin: 28
+            anchors.bottom: parent.bottom
+            opacity: remainingColumn.opacity
+            spacing: 28
+            layer.enabled: visible
+            layer.smooth: true
+
+            Repeater {
+                model: remoteRow.items
+
+                Column {
+                    id: remoteColumn
+                    readonly property var remote: modelData
+                    spacing: 2
+
+                    Repeater {
+                        model: [{ text: remoteColumn.remote.label, size: 13, spacing: 2.0, colour: "#b8ffffff" },
+                                { text: remoteColumn.remote.text, size: 34, spacing: 0.0, colour: "white" }]
+
+                        Item {
+                            anchors.right: parent ? parent.right : undefined
+                            width: remoteText.implicitWidth + root.hudShadowOffset
+                            height: remoteText.implicitHeight + root.hudShadowOffset
+
+                            Text {
+                                x: root.hudShadowOffset
+                                y: root.hudShadowOffset
+                                text: modelData.text
+                                color: root.hudShadowColor
+                                font.family: interBold.font.family
+                                font.pixelSize: modelData.size
+                                font.letterSpacing: modelData.spacing
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                id: remoteText
+                                anchors.right: parent.right
+                                text: modelData.text
+                                color: modelData.colour
+                                font.family: interBold.font.family
+                                font.pixelSize: modelData.size
+                                font.letterSpacing: modelData.spacing
+                                style: Text.Outline
+                                styleColor: "#a0000000"
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         Column {
             id: remainingColumn
             anchors.right: parent.right

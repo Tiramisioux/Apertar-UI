@@ -2058,6 +2058,7 @@ void ApertarControlBridge::applyCoreState(const QJsonObject &state)
     if (state.contains(QStringLiteral("recording")))
         setRecordingState(state.value(QStringLiteral("recording")).toBool(false));
     applyBufferState(state);
+    applyRemoteState(state);
     applyCdngLogState(state);
     applyClipNameState(state);
 
@@ -3006,6 +3007,41 @@ void ApertarControlBridge::applyRecordingDroppedFrames(const QJsonObject &state)
     if (m_recordingDroppedFrames != frames) {
         m_recordingDroppedFrames = frames;
         emit recordingHealthChanged();
+    }
+}
+
+// Core state "remotes" (M5Stick remotes, Core RemoteSticks.hpp): for the HDMI overlay, every connected remote in use
+// with hdmi_battery set: percent ("78%"), or time ("42 MIN", USB on USB power). With one remote in use the label is
+// REMOTE; with several, R0, R1, ...
+// by its place among the remotes in use (Core's order, by id), as the WebUI labels them.
+void ApertarControlBridge::applyRemoteState(const QJsonObject &state)
+{
+    if (!state.contains(QStringLiteral("remotes")))
+        return;
+    QList<QJsonObject> used;
+    for (const QJsonValue &value : state.value(QStringLiteral("remotes")).toArray())
+        if (value.toObject().value(QStringLiteral("used")).toBool())
+            used.append(value.toObject());
+    QVariantList items;
+    for (int i = 0; i < used.size(); ++i) {
+        const QJsonObject &remote = used.at(i);
+        const QJsonValue modeValue = remote.value(QStringLiteral("hdmi_battery"));
+        const QString mode = modeValue.isBool() ? (modeValue.toBool() ? QStringLiteral("percent") : QStringLiteral("off"))
+                                                : modeValue.toString(QStringLiteral("off"));
+        if (!remote.value(QStringLiteral("connected")).toBool() || mode == QStringLiteral("off"))
+            continue;
+        const int percent = remote.value(QStringLiteral("battery_percent")).toInt(-1);
+        const int minutes = remote.value(QStringLiteral("minutes_left")).toInt(-1);
+        const QString label = used.size() == 1 ? QStringLiteral("REMOTE") : QStringLiteral("R%1").arg(i);
+        const QString percentText = percent >= 0 ? QStringLiteral("%1%").arg(percent) : QStringLiteral("N/A");
+        const QString text = mode != QStringLiteral("time") ? percentText
+                           : remote.value(QStringLiteral("usb")).toBool() ? QStringLiteral("USB")
+                           : minutes >= 0 ? QStringLiteral("%1 MIN").arg(minutes) : percentText;
+        items.append(QVariantMap{{QStringLiteral("label"), label}, {QStringLiteral("text"), text}});
+    }
+    if (items != m_remoteHdmiItems) {
+        m_remoteHdmiItems = items;
+        emit remoteHdmiItemsChanged();
     }
 }
 

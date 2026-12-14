@@ -98,6 +98,8 @@ class ApertarControlBridge : public QObject
     Q_PROPERTY(double bufferFill READ bufferFill NOTIFY bufferFillChanged)
     Q_PROPERTY(QString bufferMode READ bufferMode NOTIFY bufferModeChanged)
     Q_PROPERTY(bool bufferSafetyStop READ bufferSafetyStop NOTIFY bufferSafetyStopChanged)
+    // M5Stick remotes with Show on HDMI, one {label, text} each ("REMOTE" or "R0", "78%" or "42 MIN"); empty when none.
+    Q_PROPERTY(QVariantList remoteHdmiItems READ remoteHdmiItems NOTIFY remoteHdmiItemsChanged)
     Q_PROPERTY(bool storagePrerollActive READ storagePrerollActive NOTIFY storagePrerollActiveChanged)
     Q_PROPERTY(bool storagePrerollAuto READ storagePrerollAuto NOTIFY storagePrerollAutoChanged)
     Q_PROPERTY(bool storagePrerollAutoKnown READ storagePrerollAutoKnown NOTIFY storagePrerollAutoKnownChanged)
@@ -225,6 +227,7 @@ public:
     double bufferFill() const { return m_bufferFill; }
     QString bufferMode() const { return m_bufferMode; }
     bool bufferSafetyStop() const { return m_bufferSafetyStop; }
+    QVariantList remoteHdmiItems() const { return m_remoteHdmiItems; }
     bool storagePrerollActive() const { return m_storagePrerollActive; }
     bool storagePrerollAuto() const { return m_storagePrerollAuto; }
     bool storagePrerollAutoKnown() const { return m_storagePrerollAutoKnown; }
@@ -360,6 +363,7 @@ signals:
     void bufferFillChanged();
     void bufferModeChanged();
     void bufferSafetyStopChanged();
+    void remoteHdmiItemsChanged();
     void storagePrerollActiveChanged();
     void storagePrerollAutoChanged();
     void storagePrerollAutoKnownChanged();
@@ -478,6 +482,7 @@ private:
     void setAutofocusWindowValue(const QString &value);
     void setRecordingState(bool value);
     void applyBufferState(const QJsonObject &state);
+    void applyRemoteState(const QJsonObject &state);
     void applyRecordingDroppedFrames(const QJsonObject &state);
     void applyCdngLogState(const QJsonObject &state);
     void setTimelapseActiveState(bool value);
@@ -564,6 +569,7 @@ private:
     bool m_storagePrerollAutoKnown = false; // false until Core has sent storage_preroll_auto (older Core never does)
     double m_storagePrerollFps = 0.0; // Core's storage_preroll_fps: the pre-roll's own fps while one runs, 0 otherwise; display only, never the operator's fps
     QString m_storagePrerollLast; // Core's storage_preroll_last: "ok: ...", "skipped: ...", "failed: ..."; empty = none yet
+    QVariantList m_remoteHdmiItems;
     bool m_bufferSafetyStop = false; // Core ended the take because the write buffer filled; true until drained
     int m_bufferStopPercent = 0;     // Core's buffer stop threshold in percent, 0 = off
     QString m_bufferSetting; // requested mode from Core's buffer_setting; empty = unknown (control hidden)
