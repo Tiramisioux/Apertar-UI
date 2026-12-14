@@ -3036,7 +3036,8 @@ void ApertarControlBridge::applyRemoteState(const QJsonObject &state)
         const QString percentText = percent >= 0 ? QStringLiteral("%1%").arg(percent) : QStringLiteral("N/A");
         const QString text = mode != QStringLiteral("time") ? percentText
                            : remote.value(QStringLiteral("usb")).toBool() ? QStringLiteral("USB")
-                           : minutes >= 0 ? QStringLiteral("%1 MIN").arg(minutes) : percentText;
+                           : minutes >= 60 ? QStringLiteral("%1h %2m").arg(minutes / 60).arg(minutes % 60)
+                           : minutes >= 0 ? QStringLiteral("%1m").arg(minutes) : percentText;
         items.append(QVariantMap{{QStringLiteral("label"), label}, {QStringLiteral("text"), text}});
     }
     if (items != m_remoteHdmiItems) {
