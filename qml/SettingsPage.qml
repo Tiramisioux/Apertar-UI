@@ -196,8 +196,16 @@ Item {
     readonly property bool imx585FullHdSelected: root.isImx585FullHdResolution(root.recordResolution)
     readonly property var imx585ActiveCropOptions: root.imx585FourKSelected ? root.imx585CropRatioOptions : root.imx585FullHdCropRatioOptions
     readonly property bool imx477FourKSelected: root.isImx477FourKResolution(root.recordResolution)
-    readonly property bool sensorCropControlsAvailable: root.imx585Detected || root.imx477Detected || root.imx294Detected
-    readonly property var sensorBaseResolutionOptions: root.imx294Detected ? root.imx294BaseResolutionOptions
+    // Core's resolution picker (resolution_options; the IMX283): bases with their sizes and ratios, the activated modes or
+    // every mode. Empty: the tables here for the sensor.
+    readonly property var coreResolutionBases: apertarControlBridge && apertarControlBridge.resolutionOptions
+                                               ? apertarControlBridge.resolutionOptions : []
+    readonly property bool coreResolutionChoices: root.coreResolutionBases.length > 0
+    readonly property bool sensorCropControlsAvailable: root.coreResolutionChoices || root.imx585Detected || root.imx477Detected
+                                                        || root.imx294Detected
+    readonly property var sensorBaseResolutionOptions: root.coreResolutionChoices
+                                                      ? root.coreResolutionBases.map(function(base) { return { value: base.value, label: base.label } })
+                                                      : root.imx294Detected ? root.imx294BaseResolutionOptions
                                                       : root.imx477Detected ? root.imx477BaseResolutionOptions : root.imx585BaseResolutionOptions
     readonly property var sensorActiveCropOptions: root.sensorCropControlsAvailable
                                                    ? root.sensorCropOptionsForBase(root.recordResolutionBaseValue)
@@ -212,7 +220,9 @@ Item {
                                                         : root.sensorBaseResolutionLabel(root.recordResolutionBaseValue)
     readonly property string recordCropModeValue: root.processedVideoRecordFormat ? root.h264CropModeValue : root.recordResolution
     readonly property string recordCropRatioLabel: root.processedVideoRecordFormat ? root.h264CropRatioLabel : root.cropRatioLabelForResolution(root.recordCropModeValue)
-    readonly property var resolutionOptions: root.imx577Detected
+    readonly property var resolutionOptions: root.coreResolutionChoices
+                                             ? root.coreResolutionSizes()
+                                             : root.imx577Detected
                                              ? ["1332x990", "2028x1080", "2028x1520", "4056x2160", "4056x3040"]
                                              : (root.imx477Detected
                                                 ? root.imx477ResolutionOptions
@@ -403,7 +413,39 @@ Item {
                resolutionValue === "1920x752"
     }
 
+    // Every size of Core's resolution picker, base by base.
+    function coreResolutionSizes() {
+        var sizes = []
+        for (var i = 0; i < root.coreResolutionBases.length; ++i) {
+            var list = root.coreResolutionBases[i].sizes || []
+            for (var k = 0; k < list.length; ++k)
+                sizes.push(String(list[k].value))
+        }
+        return sizes
+    }
+
+    // The base of Core's picker that is this value or holds it as a size; null when none does.
+    function coreResolutionBaseFor(value) {
+        for (var i = 0; i < root.coreResolutionBases.length; ++i) {
+            var base = root.coreResolutionBases[i]
+            if (String(base.value) === value)
+                return base
+            var list = base.sizes || []
+            for (var k = 0; k < list.length; ++k)
+                if (String(list[k].value) === value)
+                    return base
+        }
+        return null
+    }
+
     function cropRatioLabelForResolution(resolutionValue) {
+        var coreBase = root.coreResolutionBaseFor(String(resolutionValue))
+        if (coreBase) {
+            var coreSizes = coreBase.sizes || []
+            for (var c = 0; c < coreSizes.length; ++c)
+                if (String(coreSizes[c].value) === String(resolutionValue))
+                    return String(coreSizes[c].ratio)
+        }
         var imx294Label = root.imx294CropRatioLabel(resolutionValue)
         if (imx294Label.length > 0)
             return imx294Label
@@ -465,6 +507,10 @@ Item {
     }
 
     function sensorBaseResolutionForValue(resolutionValue) {
+        if (root.coreResolutionChoices) {
+            var coreBase = root.coreResolutionBaseFor(String(resolutionValue))
+            return coreBase ? String(coreBase.value) : String(resolutionValue)
+        }
         if (root.imx294Detected)
             return root.imx294ResolutionOptions[0]
         if (root.imx477Detected)
@@ -475,6 +521,11 @@ Item {
     }
 
     function sensorBaseResolutionLabel(baseValue) {
+        if (root.coreResolutionChoices) {
+            var coreBase = root.coreResolutionBaseFor(String(baseValue))
+            if (coreBase)
+                return String(coreBase.label)
+        }
         if (baseValue === "1920x1080")
             return "Full HD"
         if (baseValue === "2028x1080" || baseValue === "2048x1080")
@@ -486,6 +537,10 @@ Item {
     }
 
     function sensorCropOptionsForBase(baseValue) {
+        if (root.coreResolutionChoices) {
+            var coreBase = root.coreResolutionBaseFor(String(baseValue))
+            return (coreBase ? coreBase.sizes || [] : []).map(function(size) { return { value: String(size.value), label: String(size.ratio) } })
+        }
         if (root.imx294Detected) {
             var options = []
             for (var i = 0; i < root.imx294ResolutionOptions.length; ++i) {
@@ -662,6 +717,15 @@ Item {
     function rawBitDepthOptionEnabled(value) {
         if (root.processedVideoRecordFormat)
             return false
+        // Core's raw_bit_depth_options: the depths with activated sensor modes, when it sends them.
+        var offered = apertarControlBridge && apertarControlBridge.rawBitDepthOptions ? apertarControlBridge.rawBitDepthOptions : []
+        if (offered.length > 0) {
+            var depth = Number(String(value).replace("-bit", ""))
+            for (var i = 0; i < offered.length; ++i)
+                if (Number(offered[i]) === depth)
+                    return true
+            return false
+        }
         if (value === "16-bit")
             return root.clearHdrActive
         if (root.clearHdrActive)
@@ -3525,10 +3589,27 @@ Item {
                 visible: root.cdngRecordFormat && !!apertarControlBridge && apertarControlBridge.cdngLogAvailable && text.length > 0
                 readonly property int sensorBits: parseInt(apertarControlBridge.rawBitDepth) || 0
                 readonly property int stepDown: sensorBits === 16 ? 12 : sensorBits === 12 ? 10 : sensorBits === 10 ? 8 : 0
-                text: apertarControlBridge.clearHdr && sensorBits === 16
+                readonly property string saving: apertarControlBridge.clearHdr && sensorBits === 16
                       ? "Log: files a quarter smaller (12 of 16 bits); 2 to 3 fps lower in 4K, the same fps in HD."
                       : (apertarControlBridge.clearHdr || stepDown === 0 ? ""
                          : "Log: smaller files, " + stepDown + " bits per pixel instead of " + sensorBits + ".")
+                // A size estimate for the current mode, as the WebUI: width x height x stored bits x fps, per minute
+                // (GB = 10^9 bytes); with Lossless JPEG the size before it.
+                readonly property string sizeText: {
+                    var match = /^(\d+)x(\d+)$/.exec(String(apertarControlBridge.resolution || ""))
+                    var fps = parseFloat(apertarControlBridge.fps) || 0
+                    if (saving.length === 0 || !match || fps <= 0 || stepDown === 0)
+                        return ""
+                    var compression = String(apertarControlBridge.cdngCompression || "none")
+                    var ratio = compression === "lossy_3to1" ? 3 : compression === "lossy_5to1" ? 5 : 1
+                    var gb = function(bits) {
+                        return (Number(match[1]) * Number(match[2]) * bits / 8 * fps * 60 / 1e9 / ratio).toFixed(1)
+                    }
+                    return apertarControlBridge.resolution + " at " + Number(fps.toFixed(3)) + " fps"
+                           + (compression === "lossless_jpeg" ? ", before Lossless JPEG" : ratio > 1 ? " with Lossy " + ratio + ":1" : "")
+                           + ": " + (ratio > 1 ? "about " : "") + gb(stepDown) + " GB per minute with Log, " + gb(sensorBits) + " with Linear."
+                }
+                text: saving + (sizeText.length > 0 ? " " + sizeText : "")
                 color: "#8cffffff"
                 font.family: interRegular.font.family
                 font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)

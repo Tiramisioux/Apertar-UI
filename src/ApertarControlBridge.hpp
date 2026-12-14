@@ -37,6 +37,10 @@ class ApertarControlBridge : public QObject
     Q_PROPERTY(bool autoExposureEnabled READ autoExposureEnabled NOTIFY exposureCompensationChanged)
     Q_PROPERTY(QString exposureMetering READ exposureMetering NOTIFY exposureMeteringChanged)
     Q_PROPERTY(QVariantList exposureMeteringOptions READ exposureMeteringOptions NOTIFY exposureMeteringChanged)
+    // Core's resolution picker (resolution_options): [{label, value, sizes: [{value, ratio}]}]; empty = the page's own lists.
+    Q_PROPERTY(QVariantList resolutionOptions READ resolutionOptions NOTIFY resolutionOptionsChanged)
+    // Core's raw_bit_depth_options: the sensor bit depths with activated modes, e.g. [12]; empty = the page's own rules.
+    Q_PROPERTY(QVariantList rawBitDepthOptions READ rawBitDepthOptions NOTIFY resolutionOptionsChanged)
     Q_PROPERTY(QString resolution READ resolution NOTIFY resolutionChanged)
     Q_PROPERTY(QString recordingFormat READ recordingFormat NOTIFY recordingFormatChanged)
     Q_PROPERTY(QString proresProfile READ proresProfile NOTIFY proresProfileChanged)
@@ -165,6 +169,8 @@ public:
     bool autoExposureEnabled() const { return m_isoAuto || m_shutterAuto; }
     QString exposureMetering() const { return m_exposureMetering; }
     QVariantList exposureMeteringOptions() const { return m_exposureMeteringOptions; }
+    QVariantList resolutionOptions() const { return m_resolutionOptions; }
+    QVariantList rawBitDepthOptions() const { return m_rawBitDepthOptions; }
     QString resolution() const;
     QString recordingFormat() const;
     QString proresProfile() const { return m_proresProfile; }
@@ -323,6 +329,7 @@ signals:
     void cameraSetValuesChanged();
     void exposureCompensationChanged();
     void exposureMeteringChanged();
+    void resolutionOptionsChanged();
     void resolutionChanged();
     void recordingFormatChanged();
     void proresProfileChanged();
@@ -547,6 +554,8 @@ private:
     bool m_exposureCompensationAvailable = false;
     QString m_exposureMetering = QStringLiteral("centre-weighted");
     QVariantList m_exposureMeteringOptions;
+    QVariantList m_resolutionOptions;
+    QVariantList m_rawBitDepthOptions;
     bool m_recording = false;
     double m_bufferFill = 0.0; // write-queue level 0..1 from Core ("buffer" event, buffer_fill)
     QString m_bufferMode = QStringLiteral("none"); // "frames", "ram" or "none"

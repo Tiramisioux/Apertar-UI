@@ -492,14 +492,22 @@ Item {
     readonly property bool imx585FullHdSelected: root.isImx585FullHdResolution(root.resolution)
     readonly property var imx585ActiveCropOptions: root.imx585FourKSelected ? root.imx585CropRatioOptions : root.imx585FullHdCropRatioOptions
     readonly property bool imx477FourKSelected: root.isImx477FourKResolution(root.resolution)
-    readonly property bool sensorCropControlsAvailable: root.imx585Detected || root.imx477Detected || root.imx294Detected
+    // Core's resolution picker (resolution_options; the IMX283): bases with their sizes and ratios, the activated modes or
+    // every mode. Empty: the tables here for the sensor.
+    readonly property var coreResolutionBases: root.controlBridge && root.controlBridge.resolutionOptions
+                                               ? root.controlBridge.resolutionOptions : []
+    readonly property bool coreResolutionChoices: root.coreResolutionBases.length > 0
+    readonly property bool sensorCropControlsAvailable: root.coreResolutionChoices || root.imx585Detected || root.imx477Detected
+                                                        || root.imx294Detected
     // 4K Clear HDR (IMX585, cDNG/MLV video) is a resolution choice of its own: Core forces 4K, no crops.
     readonly property bool clearHdrActive: !!root.controlBridge && root.controlBridge.clearHdr
     readonly property bool clearHdrAvailable: root.imx585Detected && !root.photoModeEnabled
                                               && (root.recordingFormat === "cDNG" || root.recordingFormat === "MLV")
     readonly property bool cropControlsVisible: root.processedVideoRecordFormat || root.sensorCropControlsAvailable
     readonly property bool cropControlsEnabled: root.processedVideoRecordFormat || !root.clearHdrActive
-    readonly property var sensorBaseResolutionOptions: root.imx294Detected ? root.imx294BaseResolutionOptions
+    readonly property var sensorBaseResolutionOptions: root.coreResolutionChoices
+                                                      ? root.coreResolutionBases.map(function(base) { return { value: base.value, label: base.label } })
+                                                      : root.imx294Detected ? root.imx294BaseResolutionOptions
                                                       : root.imx477Detected ? root.imx477BaseResolutionOptions : root.imx585BaseResolutionOptions
     readonly property var sensorActiveCropOptions: root.sensorCropControlsAvailable
                                                    ? root.sensorCropOptionsForBase(root.resolutionBaseValue)
@@ -529,7 +537,9 @@ Item {
     readonly property real previewImageAspectRatio: root.aspectRatioForResolution(root.processedVideoRecordFormat ? root.h264OutputResolutionValue : root.resolution)
     readonly property real previewDisplayAspectRatio: previewImageAspectRatio
                                                       * (anamorphicDesqueezeEnabled && !smpteEnabled ? anamorphicDesqueezeRatio : 1.0)
-    readonly property var resolutionOptions: root.imx577Detected
+    readonly property var resolutionOptions: root.coreResolutionChoices
+                                             ? root.coreResolutionSizes()
+                                             : root.imx577Detected
                                              ? ["1332x990", "2028x1080", "2028x1520", "4056x2160", "4056x3040"]
                                              : (root.imx477Detected
                                                 ? root.imx477ResolutionOptions
@@ -1108,7 +1118,34 @@ function updateMediaEstimate() {
     mediaBridge.frameSizeMB = root.estimatedFrameSizeMB()
 }
 
+// Every size of Core's resolution picker, base by base.
+function coreResolutionSizes() {
+    var sizes = []
+    for (var i = 0; i < root.coreResolutionBases.length; ++i) {
+        var list = root.coreResolutionBases[i].sizes || []
+        for (var k = 0; k < list.length; ++k)
+            sizes.push(String(list[k].value))
+    }
+    return sizes
+}
+
+// The base of Core's picker that is this value or holds it as a size; null when none does.
+function coreResolutionBaseFor(value) {
+    for (var i = 0; i < root.coreResolutionBases.length; ++i) {
+        var base = root.coreResolutionBases[i]
+        if (String(base.value) === value)
+            return base
+        var list = base.sizes || []
+        for (var k = 0; k < list.length; ++k)
+            if (String(list[k].value) === value)
+                return base
+    }
+    return null
+}
+
 function resolutionOptionsForCurrentSensor() {
+    if (root.coreResolutionChoices)
+        return root.coreResolutionSizes()
     if (root.imx577Detected)
         return ["1332x990", "2028x1080", "2028x1520", "4056x2160", "4056x3040"]
     if (root.imx294Detected)
@@ -1179,6 +1216,13 @@ function isImx585FullHdResolution(resolutionValue) {
 }
 
 function cropRatioLabelForResolution(resolutionValue) {
+    var coreBase = root.coreResolutionBaseFor(String(resolutionValue))
+    if (coreBase) {
+        var coreSizes = coreBase.sizes || []
+        for (var c = 0; c < coreSizes.length; ++c)
+            if (String(coreSizes[c].value) === String(resolutionValue))
+                return String(coreSizes[c].ratio)
+    }
     var imx294Label = root.imx294CropRatioLabel(resolutionValue)
     if (imx294Label.length > 0)
         return imx294Label
@@ -1240,6 +1284,10 @@ function imx294CropRatioLabel(resolutionValue) {
 }
 
 function sensorBaseResolutionForValue(resolutionValue) {
+    if (root.coreResolutionChoices) {
+        var coreBase = root.coreResolutionBaseFor(String(resolutionValue))
+        return coreBase ? String(coreBase.value) : String(resolutionValue)
+    }
     if (root.imx294Detected)
         return root.imx294ResolutionOptions[0]
     if (root.imx477Detected)
@@ -1250,6 +1298,11 @@ function sensorBaseResolutionForValue(resolutionValue) {
 }
 
 function sensorBaseResolutionLabel(baseValue) {
+    if (root.coreResolutionChoices) {
+        var coreBase = root.coreResolutionBaseFor(String(baseValue))
+        if (coreBase)
+            return String(coreBase.label)
+    }
     if (baseValue === "1920x1080")
         return "Full HD"
     if (baseValue === "2028x1080" || baseValue === "2048x1080")
@@ -1261,6 +1314,10 @@ function sensorBaseResolutionLabel(baseValue) {
 }
 
 function sensorCropOptionsForBase(baseValue) {
+    if (root.coreResolutionChoices) {
+        var coreBase = root.coreResolutionBaseFor(String(baseValue))
+        return (coreBase ? coreBase.sizes || [] : []).map(function(size) { return { value: String(size.value), label: String(size.ratio) } })
+    }
     if (root.imx294Detected) {
         var options = []
         for (var i = 0; i < root.imx294ResolutionOptions.length; ++i) {

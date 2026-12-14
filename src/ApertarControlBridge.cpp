@@ -1825,6 +1825,15 @@ void ApertarControlBridge::applyCoreState(const QJsonObject &state)
         m_exposureMeteringOptions = meteringOptions;
         emit exposureMeteringChanged();
     }
+    if (state.value(QStringLiteral("resolution_options")).isArray()) {
+        const QVariantList resolutionOptions = state.value(QStringLiteral("resolution_options")).toArray().toVariantList();
+        const QVariantList depthOptions = state.value(QStringLiteral("raw_bit_depth_options")).toArray().toVariantList();
+        if (resolutionOptions != m_resolutionOptions || depthOptions != m_rawBitDepthOptions) {
+            m_resolutionOptions = resolutionOptions;
+            m_rawBitDepthOptions = depthOptions;
+            emit resolutionOptionsChanged();
+        }
+    }
 
     if (state.contains(QStringLiteral("wb_auto"))) {
         m_whiteBalanceAuto = state.value(QStringLiteral("wb_auto")).toBool(m_whiteBalanceAuto);
