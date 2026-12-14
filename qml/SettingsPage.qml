@@ -3489,12 +3489,12 @@ Item {
                 InlineDropdownField {
                     width: (parent.width - 12) / 2
                     visible: root.cdngRecordFormat && !!apertarControlBridge && apertarControlBridge.cdngLogAvailable
-                    label: "Log"
+                    label: "DNG encoding"
                     value: apertarControlBridge && apertarControlBridge.cdngLogOn ? "auto" : "off"
-                    displayValue: value === "auto" ? "On" : "Off"
+                    displayValue: value === "auto" ? "Log" : "Linear"
                     options: [
-                        { value: "off", label: "Off" },
-                        { value: "auto", label: "On" }
+                        { value: "off", label: "Linear" },
+                        { value: "auto", label: "Log" }
                     ]
                     fieldEnabled: apertarControlBridge && !apertarControlBridge.recording
                     popupParent: dropdownOverlay
@@ -3507,12 +3507,14 @@ Item {
             Text {
                 width: parent.width
                 visible: root.cdngRecordFormat && !!apertarControlBridge && apertarControlBridge.cdngLogAvailable
-                text: !apertarControlBridge.cdngLogOn ? "Linear storage"
-                      : (apertarControlBridge.cdngLogApplied
-                         ? (apertarControlBridge.cdngLogBits > 0
-                            ? "Stores one step down (" + apertarControlBridge.cdngLogBits + "-bit)"
-                            : "One step down")
-                         : "Log works in Clear HDR; outside it the sensor chip already compresses the raw stream. Files stay linear.")
+                // The encoding is how the raw values are stored, not a look: each Log DNG carries its curve back to
+                // linear (a LinearizationTable), so raw software opens it as linear raw and no LUT is needed.
+                readonly property int sensorBits: parseInt(apertarControlBridge.rawBitDepth) || 0
+                text: !apertarControlBridge.cdngLogOn ? "Stores the sensor's " + sensorBits + "-bit values as they are."
+                      : (apertarControlBridge.cdngLogApplied && apertarControlBridge.cdngLogBits > 0
+                         ? "Stores " + apertarControlBridge.cdngLogBits + "-bit log values from the " + sensorBits
+                           + "-bit sensor data. Each DNG carries the curve back to linear, so Resolve and other raw software open it as linear raw: grade it as with Linear."
+                         : "Log is set; the current mode stores the sensor's " + sensorBits + "-bit values as they are.")
                 color: "#9aa5b1"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -3520,8 +3522,13 @@ Item {
 
             Text {
                 width: parent.width
-                visible: root.cdngRecordFormat && !!apertarControlBridge && apertarControlBridge.cdngLogAvailable
-                text: "Makes Clear HDR 16-bit files a quarter smaller but costs 2 to 3 fps in 4K. SDR is unchanged; 2K costs 0 fps."
+                visible: root.cdngRecordFormat && !!apertarControlBridge && apertarControlBridge.cdngLogAvailable && text.length > 0
+                readonly property int sensorBits: parseInt(apertarControlBridge.rawBitDepth) || 0
+                readonly property int stepDown: sensorBits === 16 ? 12 : sensorBits === 12 ? 10 : sensorBits === 10 ? 8 : 0
+                text: apertarControlBridge.clearHdr && sensorBits === 16
+                      ? "Log: files a quarter smaller (12 of 16 bits); 2 to 3 fps lower in 4K, the same fps in HD."
+                      : (apertarControlBridge.clearHdr || stepDown === 0 ? ""
+                         : "Log: smaller files, " + stepDown + " bits per pixel instead of " + sensorBits + ".")
                 color: "#8cffffff"
                 font.family: interRegular.font.family
                 font.pixelSize: root.largeLandscapeLayout ? 19 : (root.standardLandscapeLayout ? 14 : 13)
